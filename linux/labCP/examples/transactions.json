@@ -1,0 +1,38 @@
+{
+  "mutexes": ["analysis"],
+  "jobs": {
+    "split": {
+      "command": ["../build/csv_jobs", "split", "../../../win/labCP/src/data/personal_data.csv", "../build/transactions", "4"]
+    },
+    "analyze_0": {
+      "command": ["../build/csv_jobs", "analyze", "../build/transactions/part_0.csv", "../build/transactions/stats_0.txt"],
+      "depends_on": ["split"],
+      "mutex": "analysis"
+    },
+    "analyze_1": {
+      "command": ["../build/csv_jobs", "analyze", "../build/transactions/part_1.csv", "../build/transactions/stats_1.txt"],
+      "depends_on": ["split"],
+      "mutex": "analysis"
+    },
+    "analyze_2": {
+      "command": ["../build/csv_jobs", "analyze", "../build/transactions/part_2.csv", "../build/transactions/stats_2.txt"],
+      "depends_on": ["split"]
+    },
+    "analyze_3": {
+      "command": ["../build/csv_jobs", "analyze", "../build/transactions/part_3.csv", "../build/transactions/stats_3.txt"],
+      "depends_on": ["split"]
+    },
+    "combine_left": {
+      "command": ["../build/csv_jobs", "combine", "../build/transactions/left.txt", "../build/transactions/stats_0.txt", "../build/transactions/stats_1.txt"],
+      "depends_on": ["analyze_0", "analyze_1"]
+    },
+    "combine_right": {
+      "command": ["../build/csv_jobs", "combine", "../build/transactions/right.txt", "../build/transactions/stats_2.txt", "../build/transactions/stats_3.txt"],
+      "depends_on": ["analyze_2", "analyze_3"]
+    },
+    "report": {
+      "command": ["../build/csv_jobs", "report", "../build/transactions/left.txt", "../build/transactions/right.txt"],
+      "depends_on": ["combine_left", "combine_right"]
+    }
+  }
+}
